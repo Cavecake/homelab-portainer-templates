@@ -343,8 +343,9 @@ services:
       # A host directory certificates may be read from, as the daemon sees it; unset is off.
       CERT_FILES_HOST_DIR: ${CERT_FILES_HOST_DIR:-}
       # The files your own compose reads, so a recreate keeps an override kept elsewhere.
-      COMPOSE_FILE: ${COMPOSE_FILE:-}
+      COMPOSE_FILE: ${COMPOSE_FILE:-docker-compose.yml}
       COMPOSE_PATH_SEPARATOR: ${COMPOSE_PATH_SEPARATOR:-}
+      COMPOSE_PROJECT_NAME: caddy-web-ui
       DOCKER_HOST: tcp://docker-socket-proxy:2375
       # The agent never reads .env (it holds the secrets), so what caddy and clickhouse
       # interpolate, including from an override file, is forwarded here.
@@ -366,8 +367,10 @@ services:
       - caddy-manager-data:/controller-data:ro
       # The directory: a single-file mount of a missing override creates a directory on the host.
       # .env stays unread (keep it 0600), but the agent can read anything else others can.
-      - .:/compose:ro
       - caddy-logs:/logs
+    configs:
+      - source: agent-compose
+        target: /compose/docker-compose.yml
     # Never on Caddy: the agent is what starts it, so waiting on it deadlocks.
     depends_on:
       docker-socket-proxy:
@@ -689,3 +692,65 @@ configs:
         - crowdsecurity/appsec-default
       labels:
         type: appsec
+
+  # The Portainer CE Git-stack checkout is not available as a host bind mount.
+  # Give the agent the managed-service Compose file as an inline config instead.
+  agent-compose:
+    content: |
+      services:
+        caddy:
+          container_name: caddy-proxy-manager-caddy
+          image: ghcr.io/caddyproxymanager/caddy:3.9.0
+          profiles: ["caddy"]
+          restart: unless-stopped
+          ports:
+            - "80:80"
+            - "80:80/udp"
+            - "443:443"
+            - "443:443/udp"
+          environment:
+            DASHBOARD_DOMAIN: caddyproxymanager.com
+            CADDY_ADMIN_LISTEN: caddy-admin:2019
+          volumes:
+            - caddy-data:/data
+            - caddy-config:/config
+            - caddy-logs:/logs
+            - type: volume
+              source: agent-data
+              target: /usr/share/GeoIP
+              read_only: true
+              volume:
+                subpath: geoip
+            - acme-ca:/acme-ca:ro
+          networks:
+            caddy-network: {}
+            caddy-admin:
+              aliases:
+                - caddy-admin
+            crowdsec: {}
+      networks:
+        caddy-network:
+          external: true
+          name: caddy-web-ui_caddy-network
+        caddy-admin:
+          external: true
+          name: caddy-web-ui_caddy-admin
+        crowdsec:
+          external: true
+          name: caddy-web-ui_crowdsec
+      volumes:
+        caddy-data:
+          external: true
+          name: caddy-web-ui_caddy-data
+        caddy-config:
+          external: true
+          name: caddy-web-ui_caddy-config
+        caddy-logs:
+          external: true
+          name: caddy-web-ui_caddy-logs
+        agent-data:
+          external: true
+          name: caddy-web-ui_agent-data
+        acme-ca:
+          external: true
+          name: caddy-web-ui_acme-ca
