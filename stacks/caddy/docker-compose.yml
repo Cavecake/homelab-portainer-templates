@@ -52,3 +52,6 @@ configs:
       music.maxton-mail.de {
           reverse_proxy host.docker.internal:8095
       }
+      adguard.maxton-mail.de {
+          reverse_proxy host.docker.internal:8000
+      }
