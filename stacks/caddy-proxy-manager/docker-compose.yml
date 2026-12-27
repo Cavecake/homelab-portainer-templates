@@ -4,7 +4,7 @@ services:
     image: ghcr.io/caddyproxymanager/web:3.9.0
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "3002:3000"
     environment:
       # A database-backed setting is passed as ${VAR:-}: its default is in the registry, and one
       # set here would read as imported from the environment in setup.
