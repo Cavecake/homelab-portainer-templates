@@ -18,6 +18,20 @@ The catalogue uses Portainer's v3 format. It includes eight application stacks a
 - Uptime Kuma — 3001.
 - Homelab Backup — scheduled archive of `/opt/homelab`.
 
+## Caddy Proxy Manager: Git-managed installation and updates
+
+For Caddy Proxy Manager, use a **Git-based stack** if you want Portainer to retrieve updated Compose files from GitHub later. The App Templates catalogue entry is only a shortcut/reference; deploying it as a normal App Template does not keep the resulting stack linked to the source repository.
+
+1. In Portainer open **Stacks → Add stack → Repository**.
+2. Stack name: `caddy-proxy-manager`.
+3. Repository URL: `https://github.com/CaddyProxyManager/deploy`.
+4. Repository reference: `refs/heads/main`.
+5. Compose path: `docker-compose.yml`.
+6. Add the environment variables `SESSION_SECRET` and `POSTGRES_PASSWORD`, each with a separate strong random value (for example generated with `openssl rand -base64 32`). Keep both values safe; do not rotate them casually after deployment.
+7. Deploy the stack. Optionally enable GitOps polling/webhook updates in Portainer. For a manual update, open the stack and use its Git pull/redeploy action (the exact label depends on the Portainer version).
+
+**Important:** The official deployment starts its managed Caddy service through its agent/setup flow. The old standalone Caddy must be stopped before the managed Caddy binds ports 80/443. Do not delete the old Caddy data directories until the migration is verified.
+
 ## Backup
 The backup stack uses `offen/docker-volume-backup`. It archives the complete `/opt/homelab` tree read-only, including service data, Compose files, environment files, and Portainer data.
 
