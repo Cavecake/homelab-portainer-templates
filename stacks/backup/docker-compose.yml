@@ -1,0 +1,16 @@
+services:
+  backup:
+    image: offen/docker-volume-backup:v2
+    container_name: homelab-backup
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Berlin
+      BACKUP_SOURCES: /backup/homelab
+      BACKUP_ARCHIVE: /archive
+      BACKUP_CRON_EXPRESSION: ${BACKUP_CRON_EXPRESSION:-0 2 * * *}
+      BACKUP_FILENAME: homelab-%Y-%m-%dT%H-%M-%S.tar.gz
+      BACKUP_PRUNING_PREFIX: homelab-
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+    volumes:
+      - /opt/homelab:/backup/homelab:ro
+      - ${BACKUP_PATH:-/mnt/proxmox-backups/raspberry/full}:/archive
