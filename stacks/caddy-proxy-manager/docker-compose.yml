@@ -740,10 +740,8 @@ configs:
           driver: bridge
       volumes:
         caddy-data:
-          external: true
           name: caddy-web-ui_caddy-data
         caddy-config:
-          external: true
           name: caddy-web-ui_caddy-config
         caddy-logs:
           external: true
