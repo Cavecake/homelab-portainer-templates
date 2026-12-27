@@ -159,7 +159,7 @@
       "id": 9,
       "type": 3,
       "title": "Caddy Proxy Manager",
-      "description": "Web-based Caddy management with INWX DNS support, automatic HTTPS, PostgreSQL and Docker agent. Replaces the standalone Caddy stack; stop the old Caddy before activating managed Caddy.",
+      "description": "Git-managed Caddy Proxy Manager deployment. For reliable Compose updates from GitHub, deploy via Portainer Stacks → Add stack → Repository (instructions in README); deploying this App Template alone does not retain Git tracking.",
       "categories": [
         "Network",
         "Proxy"
@@ -180,7 +180,8 @@
           "label": "PostgreSQL password",
           "description": "Generate a strong unique password. Keep it safe for future upgrades and database recovery."
         }
-      ]
+      ],
+      "note": "Recommended: create this as a Git-based stack, not by deploying the App Template directly, if you want to pull updated Compose files later. In Portainer choose Stacks → Add stack → Repository, repository https://github.com/CaddyProxyManager/deploy, reference refs/heads/main, Compose path docker-compose.yml. Enable GitOps updates if desired. Set SESSION_SECRET and POSTGRES_PASSWORD. Then use Pull and redeploy / the Git update action to apply Compose changes."
     }
   ]
 }
