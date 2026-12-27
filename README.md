@@ -20,13 +20,13 @@ The catalogue uses Portainer's v3 format. It includes eight application stacks a
 
 ## Caddy Proxy Manager: Git-managed installation and updates
 
-For Caddy Proxy Manager, use a **Git-based stack** if you want Portainer to retrieve updated Compose files from GitHub later. The App Templates catalogue entry is only a shortcut/reference; deploying it as a normal App Template does not keep the resulting stack linked to the source repository.
+For Caddy Proxy Manager, use a **Git-based stack** if you want Portainer to retrieve updated Compose files from GitHub later. The local deployment copy uses the official published container images and omits the upstream Docker build contexts, so Portainer does not need the upstream `docker/web` or `docker/agent` source directories. The App Templates catalogue entry is only a shortcut/reference; deploying it as a normal App Template does not keep the resulting stack linked to the source repository.
 
 1. In Portainer open **Stacks → Add stack → Repository**.
 2. Stack name: `caddy-proxy-manager`.
-3. Repository URL: `https://github.com/CaddyProxyManager/deploy`.
+3. Repository URL: `https://github.com/Cavecake/homelab-portainer-templates`.
 4. Repository reference: `refs/heads/main`.
-5. Compose path: `docker-compose.yml`.
+5. Compose path: `stacks/caddy-proxy-manager/docker-compose.yml`.
 6. Add the environment variables `SESSION_SECRET` and `POSTGRES_PASSWORD`, each with a separate strong random value (for example generated with `openssl rand -base64 32`). Keep both values safe; do not rotate them casually after deployment.
 7. Deploy the stack. Optionally enable GitOps polling/webhook updates in Portainer. For a manual update, open the stack and use its Git pull/redeploy action (the exact label depends on the Portainer version).
 
