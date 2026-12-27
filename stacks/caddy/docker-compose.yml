@@ -14,7 +14,6 @@ services:
       DOMAIN: ${DOMAIN:-example.com}
       INWX_USERNAME: ${INWX_USERNAME:?Set INWX_USERNAME in Portainer}
       INWX_PASSWORD: ${INWX_PASSWORD:?Set INWX_PASSWORD in Portainer}
-      INWX_SHARED_SECRET: ${INWX_SHARED_SECRET:-}
     configs:
       - source: caddyfile
         target: /etc/caddy/Caddyfile
@@ -28,30 +27,29 @@ configs:
       {
           admin off
           acme_dns inwx {
-              username {$INWX_USERNAME}
-              password {$INWX_PASSWORD}
-              shared_secret {$INWX_SHARED_SECRET}
+              username {$$INWX_USERNAME}
+              password {$$INWX_PASSWORD}
           }
       }
 
-      ha.{$DOMAIN} {
+      ha.$${DOMAIN} {
           reverse_proxy host.docker.internal:8123
       }
-      dispatcharr.{$DOMAIN} {
+      dispatcharr.$${DOMAIN} {
           reverse_proxy host.docker.internal:9191
       }
-      portainer.{$DOMAIN} {
+      portainer.$${DOMAIN} {
           reverse_proxy host.docker.internal:9000
       }
-      uptime.{$DOMAIN} {
+      uptime.$${DOMAIN} {
           reverse_proxy host.docker.internal:3001
       }
-      llama.{$DOMAIN} {
+      llama.$${DOMAIN} {
           reverse_proxy host.docker.internal:8090
       }
-      openai.{$DOMAIN} {
+      openai.$${DOMAIN} {
           reverse_proxy host.docker.internal:8080
       }
-      music.{$DOMAIN} {
+      music.$${DOMAIN} {
           reverse_proxy host.docker.internal:8095
       }
