@@ -1,0 +1,20 @@
+services:
+  llama-router:
+    image: ghcr.io/romkey/llama-router:${APP_VERSION:-latest}
+    container_name: llama-router
+    restart: unless-stopped
+    ports:
+      - "8090:80"
+      - "8080:8080"
+      - "11434:11434"
+    environment:
+      LLAMA_ROUTER_ADMIN_USERNAME: ${LLAMA_ROUTER_ADMIN_USERNAME:-admin}
+      LLAMA_ROUTER_ADMIN_PASSWORD: ${LLAMA_ROUTER_ADMIN_PASSWORD:?Set LLAMA_ROUTER_ADMIN_PASSWORD in Portainer}
+    volumes:
+      - /opt/homelab/llama-router/data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:80/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
