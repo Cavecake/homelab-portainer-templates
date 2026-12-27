@@ -736,8 +736,8 @@ configs:
           external: true
           name: caddy-web-ui_caddy-admin
         crowdsec:
-          external: true
           name: caddy-web-ui_crowdsec
+          driver: bridge
       volumes:
         caddy-data:
           external: true
