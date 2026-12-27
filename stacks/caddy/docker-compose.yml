@@ -1,10 +1,6 @@
 services:
   caddy:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: homelab-caddy-inwx:latest
-    pull_policy: build
+    image: cmunroe/caddy-dns:inwx-latest
     container_name: caddy
     restart: unless-stopped
     ports:
@@ -14,9 +10,48 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
+      TZ: Europe/Berlin
       DOMAIN: ${DOMAIN:-example.com}
       INWX_USERNAME: ${INWX_USERNAME:?Set INWX_USERNAME in Portainer}
       INWX_PASSWORD: ${INWX_PASSWORD:?Set INWX_PASSWORD in Portainer}
+      INWX_SHARED_SECRET: ${INWX_SHARED_SECRET:-}
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
     volumes:
       - /opt/homelab/caddy/data:/data
       - /opt/homelab/caddy/config:/config
+
+configs:
+  caddyfile:
+    content: |
+      {
+          admin off
+          acme_dns inwx {
+              username {$INWX_USERNAME}
+              password {$INWX_PASSWORD}
+              shared_secret {$INWX_SHARED_SECRET}
+          }
+      }
+
+      ha.{$DOMAIN} {
+          reverse_proxy host.docker.internal:8123
+      }
+      dispatcharr.{$DOMAIN} {
+          reverse_proxy host.docker.internal:9191
+      }
+      portainer.{$DOMAIN} {
+          reverse_proxy host.docker.internal:9000
+      }
+      uptime.{$DOMAIN} {
+          reverse_proxy host.docker.internal:3001
+      }
+      llama.{$DOMAIN} {
+          reverse_proxy host.docker.internal:8090
+      }
+      openai.{$DOMAIN} {
+          reverse_proxy host.docker.internal:8080
+      }
+      music.{$DOMAIN} {
+          reverse_proxy host.docker.internal:8095
+      }
