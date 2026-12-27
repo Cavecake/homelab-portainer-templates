@@ -4,6 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
     image: homelab-caddy-inwx:latest
+    pull_policy: build
     container_name: caddy
     restart: unless-stopped
     ports:
