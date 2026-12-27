@@ -1,7 +1,8 @@
 {
-  "version": 2,
+  "version": "3",
   "templates": [
     {
+      "id": 1,
       "type": 3,
       "title": "AdGuard Home",
       "description": "Network-wide DNS filtering and local DNS service.",
@@ -16,6 +17,7 @@
       }
     },
     {
+      "id": 2,
       "type": 3,
       "title": "Caddy (INWX DNS)",
       "description": "Reverse proxy with automatic HTTPS using INWX DNS-01.",
@@ -37,16 +39,17 @@
         {
           "name": "INWX_USERNAME",
           "label": "INWX username",
-          "default": ""
+          "description": "INWX account username."
         },
         {
           "name": "INWX_PASSWORD",
           "label": "INWX password",
-          "default": ""
+          "description": "INWX account password."
         }
       ]
     },
     {
+      "id": 3,
       "type": 3,
       "title": "Dispatcharr",
       "description": "IPTV playlist, EPG and stream management.",
@@ -61,6 +64,7 @@
       }
     },
     {
+      "id": 4,
       "type": 3,
       "title": "Home Assistant",
       "description": "Home automation with host networking.",
@@ -74,6 +78,7 @@
       }
     },
     {
+      "id": 5,
       "type": 3,
       "title": "llama-router",
       "description": "Local LLM routing service. Set a strong admin password.",
@@ -99,11 +104,12 @@
         {
           "name": "LLAMA_ROUTER_ADMIN_PASSWORD",
           "label": "Admin password",
-          "default": ""
+          "description": "Choose a strong unique password."
         }
       ]
     },
     {
+      "id": 6,
       "type": 3,
       "title": "Music Assistant",
       "description": "Music server with LAN discovery and persistent music library.",
@@ -118,6 +124,7 @@
       }
     },
     {
+      "id": 7,
       "type": 3,
       "title": "Uptime Kuma",
       "description": "Self-hosted uptime monitoring.",
@@ -129,6 +136,41 @@
         "url": "https://github.com/Cavecake/homelab-portainer-templates",
         "stackfile": "stacks/uptime-kuma/docker-compose.yml"
       }
+    },
+    {
+      "id": 8,
+      "type": 3,
+      "title": "Homelab Backup",
+      "description": "Scheduled archive of /opt/homelab, including service data, Compose files and Portainer data.",
+      "categories": [
+        "Backup",
+        "Maintenance"
+      ],
+      "platform": "linux",
+      "repository": {
+        "url": "https://github.com/Cavecake/homelab-portainer-templates",
+        "stackfile": "stacks/backup/docker-compose.yml"
+      },
+      "env": [
+        {
+          "name": "BACKUP_PATH",
+          "label": "Host backup directory",
+          "default": "/mnt/proxmox-backups/raspberry/full",
+          "description": "Absolute host path for backup archives. Ensure the target disk or Proxmox mount is mounted here before deploying."
+        },
+        {
+          "name": "BACKUP_CRON_EXPRESSION",
+          "label": "Backup schedule (cron)",
+          "default": "0 2 * * *",
+          "description": "Runs daily at 02:00 by default."
+        },
+        {
+          "name": "BACKUP_RETENTION_DAYS",
+          "label": "Retention in days",
+          "default": "30",
+          "description": "Delete older archives after this many days."
+        }
+      ]
     }
   ]
 }

@@ -6,7 +6,7 @@ Portainer App Templates for Raspberry Pi OS Lite (64-bit) and Docker Compose.
 Open **Settings → App Templates** and set the URL to:
 `https://raw.githubusercontent.com/Cavecake/homelab-portainer-templates/main/templates.json`
 
-The templates deploy fresh stacks with persistent bind mounts below `/opt/homelab`. They do not migrate existing data.
+The catalogue uses Portainer's v3 format. It includes seven application stacks and a backup stack. Application data is stored below `/opt/homelab`.
 
 ## Included stacks
 - AdGuard Home — DNS 53 TCP/UDP; setup 3000; UI 8000.
@@ -16,9 +16,17 @@ The templates deploy fresh stacks with persistent bind mounts below `/opt/homela
 - llama-router — 8090, 8080, 11434.
 - Music Assistant — host networking.
 - Uptime Kuma — 3001.
+- Homelab Backup — scheduled archive of `/opt/homelab`.
+
+## Backup
+The backup stack uses `offen/docker-volume-backup`. It archives the complete `/opt/homelab` tree read-only, including service data, Compose files, environment files, and Portainer data.
+
+Set `BACKUP_PATH` to an **absolute directory on the backup destination**. The default is `/mnt/proxmox-backups/raspberry/full`. Make sure the intended disk/Proxmox storage is mounted there before deploying; otherwise Docker may create the directory on the Raspberry Pi's system disk. The stack runs daily at 02:00 by default and retains 30 days of archives. Both values are configurable in Portainer.
+
+The backup is a filesystem archive, not a transactional database snapshot. Keep the backup destination separate from `/opt/homelab`; do not put it inside the source tree.
 
 ## Variables
-**Caddy:** Set `DOMAIN`, `INWX_USERNAME`, and `INWX_PASSWORD` in Portainer. The included Dockerfile builds Caddy with `github.com/caddy-dns/inwx`; DNS-01 validation avoids the need for inbound ACME challenge connections.
+**Caddy:** Set `DOMAIN`, `INWX_USERNAME`, and `INWX_PASSWORD` in Portainer. The included Dockerfile builds Caddy with `github.com/caddy-dns/inwx`; DNS-01 validation avoids inbound ACME challenge connections.
 
 **llama-router:** Set a strong unique `LLAMA_ROUTER_ADMIN_PASSWORD`. Username defaults to `admin`; `APP_VERSION` defaults to `latest`.
 
@@ -27,5 +35,5 @@ The templates deploy fresh stacks with persistent bind mounts below `/opt/homela
 - Home Assistant and Music Assistant use host networking for LAN discovery.
 - Music Assistant does not assume `/dev/snd` exists. Add a device mapping only if local audio hardware is required.
 - Home Assistant is privileged for broad hardware access; review whether this is needed.
-- Ensure adequate disk space before deploying. Backups and external storage mounts are intentionally left for a later step.
+- Ensure adequate disk space before deploying.
 - Never commit real `.env` files, passwords, API keys, certificates, or private configuration.
