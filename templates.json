@@ -154,6 +154,33 @@
           "description": "Delete older archives after this many days."
         }
       ]
+    },
+    {
+      "id": 9,
+      "type": 3,
+      "title": "Caddy Proxy Manager",
+      "description": "Web-based Caddy management with INWX DNS support, automatic HTTPS, PostgreSQL and Docker agent. Replaces the standalone Caddy stack; stop the old Caddy before activating managed Caddy.",
+      "categories": [
+        "Network",
+        "Proxy"
+      ],
+      "platform": "linux",
+      "repository": {
+        "url": "https://github.com/CaddyProxyManager/deploy",
+        "stackfile": "docker-compose.yml"
+      },
+      "env": [
+        {
+          "name": "SESSION_SECRET",
+          "label": "Session secret",
+          "description": "Generate a unique secret on the Pi with: openssl rand -base64 32"
+        },
+        {
+          "name": "POSTGRES_PASSWORD",
+          "label": "PostgreSQL password",
+          "description": "Generate a strong unique password. Keep it safe for future upgrades and database recovery."
+        }
+      ]
     }
   ]
 }
