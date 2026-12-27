@@ -1,0 +1,134 @@
+{
+  "version": 2,
+  "templates": [
+    {
+      "type": 3,
+      "title": "AdGuard Home",
+      "description": "Network-wide DNS filtering and local DNS service.",
+      "categories": [
+        "Network",
+        "DNS"
+      ],
+      "platform": "linux",
+      "repository": {
+        "url": "https://github.com/Cavecake/homelab-portainer-templates",
+        "stackfile": "stacks/adguard/docker-compose.yml"
+      }
+    },
+    {
+      "type": 3,
+      "title": "Caddy (INWX DNS)",
+      "description": "Reverse proxy with automatic HTTPS using INWX DNS-01.",
+      "categories": [
+        "Network",
+        "Proxy"
+      ],
+      "platform": "linux",
+      "repository": {
+        "url": "https://github.com/Cavecake/homelab-portainer-templates",
+        "stackfile": "stacks/caddy/docker-compose.yml"
+      },
+      "env": [
+        {
+          "name": "DOMAIN",
+          "label": "Public domain",
+          "default": "example.com"
+        },
+        {
+          "name": "INWX_USERNAME",
+          "label": "INWX username",
+          "default": ""
+        },
+        {
+          "name": "INWX_PASSWORD",
+          "label": "INWX password",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "type": 3,
+      "title": "Dispatcharr",
+      "description": "IPTV playlist, EPG and stream management.",
+      "categories": [
+        "Media",
+        "IPTV"
+      ],
+      "platform": "linux",
+      "repository": {
+        "url": "https://github.com/Cavecake/homelab-portainer-templates",
+        "stackfile": "stacks/dispatcharr/docker-compose.yml"
+      }
+    },
+    {
+      "type": 3,
+      "title": "Home Assistant",
+      "description": "Home automation with host networking.",
+      "categories": [
+        "Home Automation"
+      ],
+      "platform": "linux",
+      "repository": {
+        "url": "https://github.com/Cavecake/homelab-portainer-templates",
+        "stackfile": "stacks/homeassistant/docker-compose.yml"
+      }
+    },
+    {
+      "type": 3,
+      "title": "llama-router",
+      "description": "Local LLM routing service. Set a strong admin password.",
+      "categories": [
+        "AI"
+      ],
+      "platform": "linux",
+      "repository": {
+        "url": "https://github.com/Cavecake/homelab-portainer-templates",
+        "stackfile": "stacks/llama-router/docker-compose.yml"
+      },
+      "env": [
+        {
+          "name": "APP_VERSION",
+          "label": "Image version",
+          "default": "latest"
+        },
+        {
+          "name": "LLAMA_ROUTER_ADMIN_USERNAME",
+          "label": "Admin username",
+          "default": "admin"
+        },
+        {
+          "name": "LLAMA_ROUTER_ADMIN_PASSWORD",
+          "label": "Admin password",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "type": 3,
+      "title": "Music Assistant",
+      "description": "Music server with LAN discovery and persistent music library.",
+      "categories": [
+        "Media",
+        "Music"
+      ],
+      "platform": "linux",
+      "repository": {
+        "url": "https://github.com/Cavecake/homelab-portainer-templates",
+        "stackfile": "stacks/music-assistant/docker-compose.yml"
+      }
+    },
+    {
+      "type": 3,
+      "title": "Uptime Kuma",
+      "description": "Self-hosted uptime monitoring.",
+      "categories": [
+        "Monitoring"
+      ],
+      "platform": "linux",
+      "repository": {
+        "url": "https://github.com/Cavecake/homelab-portainer-templates",
+        "stackfile": "stacks/uptime-kuma/docker-compose.yml"
+      }
+    }
+  ]
+}
