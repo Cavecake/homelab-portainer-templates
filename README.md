@@ -6,11 +6,11 @@ Portainer App Templates for Raspberry Pi OS Lite (64-bit) and Docker Compose.
 Open **Settings → App Templates** and set the URL to:
 `https://raw.githubusercontent.com/Cavecake/homelab-portainer-templates/main/templates.json`
 
-The catalogue uses Portainer's v3 format. It includes seven application stacks and a backup stack. Application data is stored below `/opt/homelab`.
+The catalogue uses Portainer's v3 format. It includes eight application stacks and a backup stack. Application data is stored below `/opt/homelab`.
 
 ## Included stacks
 - AdGuard Home — DNS 53 TCP/UDP; setup 3000; UI 8000.
-- Caddy with INWX DNS-01 — HTTP/HTTPS 80 and 443.
+- Caddy with INWX DNS-01 — HTTP/HTTPS 80 and 443 (legacy standalone stack).\n- Caddy Proxy Manager — web UI on 3000; managed Caddy uses HTTP/HTTPS 80 and 443.
 - Dispatcharr — 9191.
 - Home Assistant — host networking.
 - llama-router — 8090, 8080, 11434.
@@ -28,7 +28,7 @@ The backup is a filesystem archive, not a transactional database snapshot. Keep 
 ## Variables
 **Caddy:** Set `DOMAIN`, `INWX_USERNAME`, and `INWX_PASSWORD` in Portainer. The included Dockerfile builds Caddy with `github.com/caddy-dns/inwx`; DNS-01 validation avoids inbound ACME challenge connections.
 
-**llama-router:** Set a strong unique `LLAMA_ROUTER_ADMIN_PASSWORD`. Username defaults to `admin`; `APP_VERSION` defaults to `latest`.
+**llama-router:** Set a strong unique `LLAMA_ROUTER_ADMIN_PASSWORD`. Username defaults to `admin`; `APP_VERSION` defaults to `latest`.\n\n**Caddy Proxy Manager:** Set `SESSION_SECRET` and `POSTGRES_PASSWORD` to strong unique values. Generate them on the Pi with `openssl rand -base64 32`. Complete the first-run administrator setup in the web UI on port 3000, then configure the INWX provider (username, password and optional 2FA shared secret) in Settings. The manager's Caddy service is started by its agent after pairing/setup; stop the legacy Caddy stack first so ports 80/443 are free. The manager uses the official `CaddyProxyManager/deploy` Git repository directly.
 
 ## Notes
 - AdGuard needs host port 53; disable any other DNS listener on the Pi first.
