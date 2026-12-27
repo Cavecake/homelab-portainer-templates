@@ -28,30 +28,30 @@ configs:
       {
           admin off
           acme_dns inwx {
-              username {\u0024\u0024INWX_USERNAME}
-              password {\u0024\u0024INWX_PASSWORD}
-              shared_secret {\u0024\u0024INWX_SHARED_SECRET}
+              username {$INWX_USERNAME}
+              password {$INWX_PASSWORD}
+              shared_secret {$INWX_SHARED_SECRET}
           }
       }
 
-      ha.{\u0024\u0024DOMAIN} {
+      ha.{$DOMAIN} {
           reverse_proxy host.docker.internal:8123
       }
-      dispatcharr.{\u0024\u0024DOMAIN} {
+      dispatcharr.{$DOMAIN} {
           reverse_proxy host.docker.internal:9191
       }
-      portainer.{\u0024\u0024DOMAIN} {
+      portainer.{$DOMAIN} {
           reverse_proxy host.docker.internal:9000
       }
-      uptime.{\u0024\u0024DOMAIN} {
+      uptime.{$DOMAIN} {
           reverse_proxy host.docker.internal:3001
       }
-      llama.{\u0024\u0024DOMAIN} {
+      llama.{$DOMAIN} {
           reverse_proxy host.docker.internal:8090
       }
-      openai.{\u0024\u0024DOMAIN} {
+      openai.{$DOMAIN} {
           reverse_proxy host.docker.internal:8080
       }
-      music.{\u0024\u0024DOMAIN} {
+      music.{$DOMAIN} {
           reverse_proxy host.docker.internal:8095
       }
