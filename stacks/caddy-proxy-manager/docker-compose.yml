@@ -306,7 +306,9 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       # Upstream's config plus a TCP route for GRPC and SESSION, which its HTTP mode cannot pass.
-    configs:\n      - source: socket-proxy-haproxy\n        target: /usr/local/etc/haproxy/haproxy.cfg.template
+    configs:
+      - source: socket-proxy-haproxy
+        target: /usr/local/etc/haproxy/haproxy.cfg.template
     networks:
       - socket-proxy
 
@@ -420,7 +422,9 @@ services:
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 0
     volumes:
       - clickhouse-data:/var/lib/clickhouse
-    configs:\n      - source: clickhouse-low-disk-write\n        target: /etc/clickhouse-server/config.d/low-disk-write.yml
+    configs:
+      - source: clickhouse-low-disk-write
+        target: /etc/clickhouse-server/config.d/low-disk-write.yml
     networks:
       - analytics
     healthcheck:
@@ -453,7 +457,9 @@ services:
       - crowdsec-data:/var/lib/crowdsec/data
       - crowdsec-config:/etc/crowdsec
       - caddy-logs:/logs:ro
-    configs:\n      - source: crowdsec-acquis\n        target: /etc/crowdsec/acquis.d/cpm.yaml
+    configs:
+      - source: crowdsec-acquis
+        target: /etc/crowdsec/acquis.d/cpm.yaml
     networks:
       # Not caddy-network, where an upstream could reach the LAPI. Not internal either: the hub and
       # the online API are on the internet. The alias is unlikely to be taken by a user container,
