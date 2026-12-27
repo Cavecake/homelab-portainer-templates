@@ -159,15 +159,15 @@
       "id": 9,
       "type": 3,
       "title": "Caddy Proxy Manager",
-      "description": "Git-managed Caddy Proxy Manager deployment. For reliable Compose updates from GitHub, deploy via Portainer Stacks → Add stack → Repository (instructions in README); deploying this App Template alone does not retain Git tracking.",
+      "description": "Prebuilt-image Caddy Proxy Manager stack with INWX DNS support. Git-based deployment; Compose files can be pulled and redeployed from this repository.",
       "categories": [
         "Network",
         "Proxy"
       ],
       "platform": "linux",
       "repository": {
-        "url": "https://github.com/CaddyProxyManager/deploy",
-        "stackfile": "docker-compose.yml"
+        "url": "https://github.com/Cavecake/homelab-portainer-templates",
+        "stackfile": "stacks/caddy-proxy-manager/docker-compose.yml"
       },
       "env": [
         {
