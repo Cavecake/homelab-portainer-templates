@@ -571,7 +571,7 @@ configs:
           # Headers are read from the raw bytes, since HAProxy's parser drops an h2c Upgrade before any
           # fetch. Anchored to the header block, so a body cannot supply them.
           acl is_post method POST
-          acl h2c_upgrade req.payload(0,0) -m reg -i ^[^\\r\\n]*\\r?\\n([^\\r\\n]+\\r?\\n)*upgrade:[\\ \\t]*h2c\\r?\\n
+          acl h2c_upgrade req.payload(0,0) -m reg -i ^[^\\r\\n]*\\r?\\n([^\\r\\n]+\\r?\\n)*upgrade:[[:blank:]]*h2c\\r?\\n
           acl grpc_path path,url_dec -m reg -i ^(/v[\\d\\.]+)?/grpc$
           acl session_path path,url_dec -m reg -i ^(/v[\\d\\.]+)?/session$
           acl session_uuid req.payload(0,0) -m reg -i ^[^\\r\\n]*\\r?\\n([^\\r\\n]+\\r?\\n)*x-docker-expose-session-uuid:
