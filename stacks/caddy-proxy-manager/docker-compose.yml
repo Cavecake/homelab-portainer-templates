@@ -291,6 +291,8 @@ services:
       NETWORKS: 1
       VOLUMES: 1
       IMAGES: 1
+      INFO: 1
+      PLUGINS: 1
       SECRETS: 0
       # BuildKit, for "Rebuild Caddy"; piped unfiltered once matched (see the mounted config).
       # Both 0 disables only that button: pair it with the agent's CADDY_BUILD_MODE=external.
