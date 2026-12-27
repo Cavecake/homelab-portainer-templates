@@ -17,6 +17,5 @@ services:
       INWX_USERNAME: ${INWX_USERNAME:?Set INWX_USERNAME in Portainer}
       INWX_PASSWORD: ${INWX_PASSWORD:?Set INWX_PASSWORD in Portainer}
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - /opt/homelab/caddy/data:/data
       - /opt/homelab/caddy/config:/config
