@@ -20,7 +20,7 @@
       "id": 2,
       "type": 3,
       "title": "Caddy (INWX DNS)",
-      "description": "Reverse proxy with automatic HTTPS using INWX DNS-01.",
+      "description": "Reverse proxy with automatic HTTPS via INWX DNS-01. Uses a prebuilt image; no local Docker build required.",
       "categories": [
         "Network",
         "Proxy"
@@ -45,6 +45,11 @@
           "name": "INWX_PASSWORD",
           "label": "INWX password",
           "description": "INWX account password."
+        },
+        {
+          "name": "INWX_SHARED_SECRET",
+          "label": "INWX 2FA shared secret (optional)",
+          "description": "Only required if two-factor authentication is enabled for the INWX API."
         }
       ]
     },
