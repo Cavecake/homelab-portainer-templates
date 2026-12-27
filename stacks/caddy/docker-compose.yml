@@ -32,24 +32,24 @@ configs:
           }
       }
 
-      ha.$${DOMAIN} {
+      ha.{$DOMAIN} {
           reverse_proxy host.docker.internal:8123
       }
-      dispatcharr.$${DOMAIN} {
+      dispatcharr.{$DOMAIN} {
           reverse_proxy host.docker.internal:9191
       }
-      portainer.$${DOMAIN} {
+      portainer.{$DOMAIN} {
           reverse_proxy host.docker.internal:9000
       }
-      uptime.$${DOMAIN} {
+      uptime.{$DOMAIN} {
           reverse_proxy host.docker.internal:3001
       }
-      llama.$${DOMAIN} {
+      llama.{$DOMAIN} {
           reverse_proxy host.docker.internal:8090
       }
-      openai.$${DOMAIN} {
+      openai.{$DOMAIN} {
           reverse_proxy host.docker.internal:8080
       }
-      music.$${DOMAIN} {
+      music.{$DOMAIN} {
           reverse_proxy host.docker.internal:8095
       }
