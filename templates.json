@@ -20,7 +20,7 @@
       "id": 2,
       "type": 3,
       "title": "Caddy (INWX DNS)",
-      "description": "Reverse proxy with automatic HTTPS via INWX DNS-01. Uses a prebuilt image; no local Docker build required.",
+      "description": "Reverse proxy for maxton-mail.de with automatic HTTPS via INWX DNS-01. Uses a prebuilt image; no local Docker build required.",
       "categories": [
         "Network",
         "Proxy"
@@ -29,29 +29,7 @@
       "repository": {
         "url": "https://github.com/Cavecake/homelab-portainer-templates",
         "stackfile": "stacks/caddy/docker-compose.yml"
-      },
-      "env": [
-        {
-          "name": "DOMAIN",
-          "label": "Public domain",
-          "default": "example.com"
-        },
-        {
-          "name": "INWX_USERNAME",
-          "label": "INWX username",
-          "description": "INWX account username."
-        },
-        {
-          "name": "INWX_PASSWORD",
-          "label": "INWX password",
-          "description": "INWX account password."
-        },
-        {
-          "name": "INWX_SHARED_SECRET",
-          "label": "INWX 2FA shared secret (optional)",
-          "description": "Only required if two-factor authentication is enabled for the INWX API."
-        }
-      ]
+      }
     },
     {
       "id": 3,
