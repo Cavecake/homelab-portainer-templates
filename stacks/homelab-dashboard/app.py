@@ -11,6 +11,20 @@ METADATA_FILE = Path(os.environ.get("SERVICE_METADATA", str(ROOT / "services.jso
 CACHE_SECONDS = int(os.environ.get("CACHE_SECONDS", "30"))
 cache = {"at": 0, "items": [], "error": None}
 
+# Official brand marks where available through Simple Icons' SVG CDN.
+# Unknown or unsupported projects keep the locally hosted fallback logo.
+LOGO_URLS = {
+    "ha": "https://cdn.simpleicons.org/homeassistant",
+    "adguard": "https://cdn.simpleicons.org/adguard",
+    "uptime": "https://cdn.simpleicons.org/uptimekuma",
+    "openai": "https://cdn.simpleicons.org/openai",
+    "portainer": "https://cdn.simpleicons.org/portainer",
+    "jellyfin": "https://cdn.simpleicons.org/jellyfin",
+    "caddy": "https://cdn.simpleicons.org/caddy",
+    "proxmox": "https://cdn.simpleicons.org/proxmox",
+    "dell": "https://cdn.simpleicons.org/dell",
+}
+
 
 def metadata():
     try:
@@ -67,7 +81,7 @@ def services():
                 "url": info.get("url") or ("https://" + host),
                 "category": info.get("category") or "Dienst",
                 "section": info.get("section") or ("api" if "api" in host else "services"),
-                "logo": info.get("logo") or ("https://" + host + "/favicon.ico"),
+                "logo": info.get("logo") or LOGO_URLS.get(host.split(".")[0], "/logos/" + host.split(".")[0] + ".svg"),
             })
         cache.update({"at": now, "items": items, "error": None})
     except Exception as exc:
@@ -89,6 +103,25 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if path.startswith("/logos/"):
+            filename = path.removeprefix("/logos/")
+            if not filename or "/" in filename or "\\" in filename:
+                self.send_error(404)
+                return
+            logo = ROOT / "logos" / filename
+            if not logo.is_file() or logo.suffix.lower() != ".svg":
+                logo = ROOT / "logos" / "default.svg"
+            if not logo.is_file():
+                self.send_error(404)
+                return
+            body = logo.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml")
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if path in ("/", "/index.html"):
             body = (ROOT / "index.html").read_bytes()
             self.send_response(200)
@@ -96,6 +129,17 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+            return
+        self.send_error(404)
+
+    def do_HEAD(self):
+        path = urlparse(self.path).path
+        if path in ("/", "/index.html"):
+            body = (ROOT / "index.html").read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
             return
         self.send_error(404)
 
