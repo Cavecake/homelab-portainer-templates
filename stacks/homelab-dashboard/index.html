@@ -1,44 +1,43 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10151f">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10151f">
 <title>Homelab – Dienste</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1018;--panel:#151e2b;--line:#263447;--muted:#9aabc0;--text:#eef4fb;--accent:#78a9ff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1a2c46 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-main{width:min(1120px,calc(100% - 36px));margin:54px auto}header{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:28px}
+main{width:min(1440px,calc(100% - 36px));margin:42px auto}header{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:32px}
 .eyebrow{color:var(--accent);font-size:.78rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.35rem 0}.sub{color:var(--muted);margin:0}.status{font-size:.82rem;color:var(--muted);white-space:nowrap}
+.group{margin:0 0 34px}.group h2{font-size:1.22rem;margin:0 0 14px;font-weight:700}.group h2 small{color:var(--muted);font-size:.78rem;font-weight:500;margin-left:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:15px}
 .card{display:flex;min-height:160px;flex-direction:column;padding:19px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#192536,#121a26);color:inherit;text-decoration:none;transition:transform .16s,border-color .16s,background .16s}
 .card:hover{transform:translateY(-3px);border-color:#5279ac;background:#1a293c}.top{display:flex;align-items:center;gap:13px;margin-bottom:12px}
-.logo{width:42px;height:42px;border-radius:12px;background:#24364d;display:grid;place-items:center;overflow:hidden;font-weight:750;color:#c8dcff}
+.logo{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:#24364d;display:grid;place-items:center;overflow:hidden;font-weight:750;color:#c8dcff}
 .logo img{width:100%;height:100%;object-fit:contain;padding:7px}.name{font-weight:700;font-size:1.04rem}.category{color:var(--accent);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}
 .desc{color:var(--muted);font-size:.88rem;margin:0}.url{margin-top:auto;padding-top:13px;color:#8fb6f6;font-size:.78rem;overflow-wrap:anywhere}
 .notice{padding:18px;border:1px solid #6c5431;background:#2b2318;color:#f2d6a5;border-radius:12px;margin:16px 0}.empty{color:var(--muted);padding:24px;border:1px dashed var(--line);border-radius:14px}
 footer{color:#718197;font-size:.78rem;margin-top:30px}
-@media(max-width:600px){main{margin:32px auto}header{align-items:start;flex-direction:column}.status{white-space:normal}}
-</style>
-</head>
+@media(max-width:600px){main{margin:30px auto}header{align-items:start;flex-direction:column}.status{white-space:normal}}
+</style></head>
 <body><main>
-<header><div><div class="eyebrow">Private infrastructure</div><h1>Mein Homelab</h1><p class="sub">Alle Dienste an einem Ort.</p></div><div class="status" id="status">Lade Proxy-Dienste …</div></header>
-<div id="notice"></div><section class="grid" id="services" aria-live="polite"></section>
-<footer>Die Diensteliste wird automatisch aus der aktiven Caddy-Konfiguration gelesen.</footer>
-</main>
-<script>
-const grid=document.querySelector('#services'),status=document.querySelector('#status'),notice=document.querySelector('#notice');
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function load(){
- try{
-  const r=await fetch('/api/services',{cache:'no-store'}),data=await r.json();
-  if(!r.ok)throw new Error(data.error||'Caddy API nicht erreichbar');
-  const items=data.services||[];
-  status.textContent=items.length+' Dienste aus Caddy erkannt';
-  notice.innerHTML='';
-  if(!items.length){grid.innerHTML='<div class="empty">Noch keine öffentlichen Hostnamen in der aktiven Caddy-Konfiguration gefunden.</div>';return;}
-  grid.innerHTML=items.map(s=>'<a class="card" href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer"><div class="top"><div class="logo"><img src="'+esc(s.logo)+'" alt="" onerror="this.remove();this.parentElement.textContent=\''+esc((s.name||'?').slice(0,1).toUpperCase())+'\'"></div><div><div class="name">'+esc(s.name)+'</div><div class="category">'+esc(s.category)+'</div></div></div><p class="desc">'+esc(s.description)+'</p><div class="url">'+esc(s.host)+' ↗</div></a>').join('');
- }catch(e){status.textContent='Proxy-Abfrage fehlgeschlagen';notice.innerHTML='<div class="notice">Caddy konnte nicht ausgelesen werden: '+esc(e.message)+'. Prüfe, ob der Dashboard-Container im Docker-Netzwerk <code>caddy-web-ui_caddy-admin</code> hängt und Caddy läuft.</div>';grid.innerHTML='';}
-}
+<header><div><div class="eyebrow">Private infrastructure</div><h1>Mein Dashboard</h1><p class="sub">Homelab, Universität, Verein und persönliche Dienste an einem Ort.</p></div><div class="status" id="status">Lade Dienste …</div></header>
+<div id="notice"></div>
+<section class="group"><h2>Homelab <small id="homelab-count"></small></h2><div class="grid" id="homelab"></div></section>
+<section class="group"><h2>API-Schnittstellen <small id="api-count"></small></h2><div class="grid" id="apis"></div></section>
+<section class="group"><h2>CAU Kiel – Universität <small id="uni-count"></small></h2><div class="grid" id="university"></div></section>
+<section class="group"><h2>Vereine <small id="club-count"></small></h2><div class="grid" id="clubs"></div></section>
+<section class="group"><h2>Persönliche E-Mail-Dienste <small id="email-count"></small></h2><div class="grid" id="email"></div></section>
+<footer>Homelab-Dienste werden automatisch aus der aktiven Caddy-Konfiguration gelesen. Uni-, Vereins- und E-Mail-Links werden separat gepflegt.</footer>
+</main><script>
+const notice=document.querySelector('#notice'),status=document.querySelector('#status');
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function card(s){const letter=esc((s.name||'?').slice(0,1).toUpperCase());return '<a class="card" href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer"><div class="top"><div class="logo">'+(s.logo?'<img src="'+esc(s.logo)+'" alt="" onerror="this.remove();this.parentElement.textContent=\''+letter+'\'">':letter)+'</div><div><div class="name">'+esc(s.name)+'</div><div class="category">'+esc(s.category||'Dienst')+'</div></div></div><p class="desc">'+esc(s.description||'')+'</p><div class="url">'+esc(s.host||new URL(s.url).host+(new URL(s.url).pathname==='/'?'':new URL(s.url).pathname))+' ↗</div></a>';}
+function render(id,countId,items){document.querySelector('#'+id).innerHTML=items.length?items.map(card).join(''):'<div class="empty">Keine Einträge vorhanden.</div>';document.querySelector('#'+countId).textContent=items.length+' Einträge';}
+async function load(){try{const r=await fetch('/api/services',{cache:'no-store'}),data=await r.json();if(!r.ok)throw new Error(data.error||'Caddy API nicht erreichbar');
+const all=data.services||[],apis=all.filter(s=>s.section==='api'||(s.category||'').toLowerCase()==='api'||/^api[.-]/i.test(s.host||'')||/-api[.-]/i.test(s.host||'')),homelab=all.filter(s=>!apis.includes(s));
+render('homelab','homelab-count',homelab);render('apis','api-count',apis);
+const lists=data.lists||{};render('university','uni-count',lists.university||[]);render('clubs','club-count',lists.clubs||[]);render('email','email-count',lists.email||[]);
+status.textContent=all.length+' Proxy-Dienste erkannt';notice.innerHTML='';
+}catch(e){status.textContent='Proxy-Abfrage fehlgeschlagen';notice.innerHTML='<div class="notice">Caddy konnte nicht ausgelesen werden: '+esc(e.message)+'. Prüfe das Docker-Netzwerk und den Caddy-Dienst.</div>';}}
 load();setInterval(load,30000);
 </script></body></html>
