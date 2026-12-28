@@ -1,0 +1,31 @@
+services:
+  homelab-dashboard:
+    container_name: homelab-dashboard
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      CADDY_API_URL: http://caddy-admin:2019
+      CACHE_SECONDS: "30"
+    ports:
+      - "3003:8080"
+    networks:
+      caddy-admin:
+      caddy-network:
+        aliases:
+          - homelab-dashboard
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/services', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+networks:
+  caddy-admin:
+    external: true
+    name: caddy-web-ui_caddy-admin
+  caddy-network:
+    external: true
+    name: caddy-web-ui_caddy-network
