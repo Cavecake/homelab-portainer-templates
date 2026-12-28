@@ -1,0 +1,42 @@
+{
+  "ha.maxton-mail.de": {
+    "name": "Home Assistant",
+    "description": "Zentrale für Smart Home, Automationen und Geräte.",
+    "category": "Smart Home"
+  },
+  "adguard.maxton-mail.de": {
+    "name": "AdGuard Home",
+    "description": "DNS-Filter, Werbeblocker und lokaler DNS-Dienst.",
+    "category": "Netzwerk"
+  },
+  "uptime.maxton-mail.de": {
+    "name": "Uptime Kuma",
+    "description": "Überwachung der Erreichbarkeit deiner Dienste.",
+    "category": "Monitoring"
+  },
+  "music.maxton-mail.de": {
+    "name": "Music Assistant",
+    "description": "Zentrale Musikverwaltung und Wiedergabe.",
+    "category": "Medien"
+  },
+  "dispatcharr.maxton-mail.de": {
+    "name": "Dispatcharr",
+    "description": "IPTV-, Playlist- und EPG-Verwaltung.",
+    "category": "Medien"
+  },
+  "llama.maxton-mail.de": {
+    "name": "llama-router",
+    "description": "Routing zwischen lokalen KI-Modellen und Ollama-Instanzen.",
+    "category": "KI"
+  },
+  "openai.maxton-mail.de": {
+    "name": "OpenAI API",
+    "description": "OpenAI-kompatibler API-Endpunkt für lokale Modelle.",
+    "category": "KI"
+  },
+  "portainer.maxton-mail.de": {
+    "name": "Portainer",
+    "description": "Verwaltung von Docker-Containern und Stacks.",
+    "category": "Administration"
+  }
+}
