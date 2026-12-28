@@ -17,7 +17,6 @@ LOGO_URLS = {
     "ha": "https://cdn.simpleicons.org/homeassistant",
     "adguard": "https://cdn.simpleicons.org/adguard",
     "uptime": "https://cdn.simpleicons.org/uptimekuma",
-    "openai": "https://cdn.simpleicons.org/openai",
     "portainer": "https://cdn.simpleicons.org/portainer",
     "jellyfin": "https://cdn.simpleicons.org/jellyfin",
     "caddy": "https://cdn.simpleicons.org/caddy",
