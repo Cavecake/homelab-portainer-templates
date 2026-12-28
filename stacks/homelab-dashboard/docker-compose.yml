@@ -25,7 +25,7 @@ services:
 networks:
   caddy-admin:
     external: true
-    name: caddy-web-ui_caddy-admin
+    name: ${CADDY_ADMIN_NETWORK:-caddy-web-ui_caddy-admin}
   caddy-network:
     external: true
-    name: caddy-web-ui_caddy-network
+    name: ${CADDY_NETWORK:-caddy-web-ui_caddy-network}
