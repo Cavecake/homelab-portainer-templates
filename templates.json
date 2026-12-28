@@ -17,21 +17,6 @@
       }
     },
     {
-      "id": 2,
-      "type": 3,
-      "title": "Caddy (INWX DNS)",
-      "description": "Reverse proxy for maxton-mail.de with automatic HTTPS via INWX DNS-01. Uses a prebuilt image; no local Docker build required.",
-      "categories": [
-        "Network",
-        "Proxy"
-      ],
-      "platform": "linux",
-      "repository": {
-        "url": "https://github.com/Cavecake/homelab-portainer-templates",
-        "stackfile": "stacks/caddy/docker-compose.yml"
-      }
-    },
-    {
       "id": 3,
       "type": 3,
       "title": "Dispatcharr",
@@ -44,7 +29,15 @@
       "repository": {
         "url": "https://github.com/Cavecake/homelab-portainer-templates",
         "stackfile": "stacks/dispatcharr/docker-compose.yml"
-      }
+      },
+      "env": [
+        {
+          "name": "TRUSTED_PROXIES",
+          "label": "Trusted reverse proxy IPs/CIDRs",
+          "default": "172.18.0.0/16",
+          "description": "Comma-separated proxy IP addresses or CIDRs. Passed to Dispatcharr as DISPATCHARR_TRUSTED_PROXIES."
+        }
+      ]
     },
     {
       "id": 4,
