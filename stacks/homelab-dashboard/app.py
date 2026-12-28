@@ -11,6 +11,22 @@ METADATA_FILE = Path(os.environ.get("SERVICE_METADATA", str(ROOT / "services.jso
 CACHE_SECONDS = int(os.environ.get("CACHE_SECONDS", "30"))
 cache = {"at": 0, "items": [], "error": None}
 
+# Official brand marks where available through Simple Icons' SVG CDN.
+# Unknown or unsupported projects keep the locally hosted fallback logo.
+LOGO_URLS = {
+    "ha": "https://cdn.simpleicons.org/homeassistant",
+    "adguard": "https://cdn.simpleicons.org/adguard",
+    "uptime": "https://cdn.simpleicons.org/uptimekuma",
+    "music": "https://cdn.simpleicons.org/musicassistant",
+    "dispatcharr": "https://cdn.simpleicons.org/dispatcharr",
+    "llama": "https://cdn.simpleicons.org/ollama",
+    "openai": "https://cdn.simpleicons.org/openai",
+    "portainer": "https://cdn.simpleicons.org/portainer",
+    "jellyfin": "https://cdn.simpleicons.org/jellyfin",
+    "caddy": "https://cdn.simpleicons.org/caddy",
+    "proxmox": "https://cdn.simpleicons.org/proxmox",
+}
+
 
 def metadata():
     try:
@@ -67,7 +83,7 @@ def services():
                 "url": info.get("url") or ("https://" + host),
                 "category": info.get("category") or "Dienst",
                 "section": info.get("section") or ("api" if "api" in host else "services"),
-                "logo": info.get("logo") or ("/logos/" + host.split(".")[0] + ".svg"),
+                "logo": info.get("logo") or LOGO_URLS.get(host.split(".")[0], "/logos/" + host.split(".")[0] + ".svg"),
             })
         cache.update({"at": now, "items": items, "error": None})
     except Exception as exc:
