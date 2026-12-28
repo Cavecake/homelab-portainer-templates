@@ -1,7 +1,5 @@
 import json
 import os
-import re
-import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -68,6 +66,7 @@ def services():
                 "description": info.get("description") or "Über Caddy Proxy Manager erreichbarer Dienst.",
                 "url": info.get("url") or ("https://" + host),
                 "category": info.get("category") or "Dienst",
+                "section": info.get("section") or ("api" if host.startswith("api.") or "-api." in host else "services"),
                 "logo": info.get("logo") or ("https://" + host + "/favicon.ico"),
             })
         cache.update({"at": now, "items": items, "error": None})
@@ -81,7 +80,8 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == "/api/services":
             items, error = services()
-            body = json.dumps({"services": items, "error": error}, ensure_ascii=False).encode()
+            config = metadata()
+            body = json.dumps({"services": items, "lists": config.get("_lists", {}), "error": error}, ensure_ascii=False).encode()
             self.send_response(200 if not error else 503)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
