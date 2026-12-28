@@ -32,11 +32,35 @@
   "openai.maxton-mail.de": {
     "name": "OpenAI API",
     "description": "OpenAI-kompatibler API-Endpunkt für lokale Modelle.",
-    "category": "KI"
+    "category": "API",
+    "section": "api"
   },
   "portainer.maxton-mail.de": {
     "name": "Portainer",
     "description": "Verwaltung von Docker-Containern und Stacks.",
     "category": "Administration"
+  },
+  "_lists": {
+    "university": [
+      {"name":"CAU-Portal (HISinOne)","description":"Prüfungsanmeldungen, Prüfungsergebnisse und Studienbescheinigungen.","category":"Studium","url":"https://www.uni-kiel.de/hisinone"},
+      {"name":"UnivIS","description":"Vorlesungsverzeichnis, Lehrveranstaltungen, Räume und Stundenplan.","category":"Studium","url":"https://univis.uni-kiel.de/"},
+      {"name":"OpenOLAT","description":"Lernplattform für Kursmaterialien, Aufgaben und Abgaben.","category":"Lernen","url":"https://lms.uni-kiel.de/dmz/"},
+      {"name":"CAU Webmail","description":"Offizielle Studierenden-E-Mail-Adresse (stu-Mail).","category":"Kommunikation","url":"https://webmail.uni-kiel.de/"},
+      {"name":"CIM-Service-Portal","description":"Verwaltung der CAU-Kennung, Konten, Passwörter und gebuchten Dienste.","category":"Konto & Zugang","url":"https://cim.rz.uni-kiel.de/cimportal/"},
+      {"name":"StudiNet","description":"Informationen und Selbstbedienungsdienste des Rechenzentrums für Studierende.","category":"Konto & Zugang","url":"https://www.uni-kiel.de/studinet"},
+      {"name":"CAU-VPN","description":"Zugang zum Campusnetz und zu lizenzierten Online-Ressourcen außerhalb der Universität.","category":"Netzwerk","url":"https://www.rz.uni-kiel.de/de/angebote/vpn/vpn"},
+      {"name":"Universitätsbibliothek","description":"Katalog, E-Books, E-Journals und lizenzierte Datenbanken.","category":"Bibliothek","url":"https://www.ub.uni-kiel.de/"},
+      {"name":"CAU GitLab","description":"GitLab-Instanz des Rechenzentrums der CAU.","category":"Entwicklung","url":"https://cau-git.rz.uni-kiel.de/"},
+      {"name":"BigBlueButton","description":"Videokonferenzen und persönliche Online-Räume.","category":"Kommunikation","url":"https://mediaportal01.rz.uni-kiel.de/b/"}
+    ],
+    "clubs": [
+      {"name":"ZAHLL – Vereinswebsite","description":"Website des Vereins.","category":"Verein","url":"https://www.zahll.de/"},
+      {"name":"ZAHLL – Mail","description":"E-Mail-Zugang des Vereins.","category":"Verein","url":"https://mail.zahll.de/"},
+      {"name":"ZAHLL – Webmail","description":"Webmail-Oberfläche des Vereins.","category":"Verein","url":"https://mail.zahll.de/webmail"}
+    ],
+    "email": [
+      {"name":"Maxton Mail","description":"Persönlicher E-Mail-Dienst.","category":"Persönlich","url":"https://mai.maxton-mail.de/"},
+      {"name":"Maxton Mail – Webmail","description":"Webmail-Oberfläche des persönlichen E-Mail-Dienstes.","category":"Persönlich","url":"https://mail.maxton-mail.de/webmail"}
+    ]
   }
 }
