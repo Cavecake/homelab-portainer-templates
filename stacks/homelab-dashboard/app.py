@@ -17,14 +17,12 @@ LOGO_URLS = {
     "ha": "https://cdn.simpleicons.org/homeassistant",
     "adguard": "https://cdn.simpleicons.org/adguard",
     "uptime": "https://cdn.simpleicons.org/uptimekuma",
-    "music": "https://cdn.simpleicons.org/musicassistant",
-    "dispatcharr": "https://cdn.simpleicons.org/dispatcharr",
-    "llama": "https://cdn.simpleicons.org/ollama",
     "openai": "https://cdn.simpleicons.org/openai",
     "portainer": "https://cdn.simpleicons.org/portainer",
     "jellyfin": "https://cdn.simpleicons.org/jellyfin",
     "caddy": "https://cdn.simpleicons.org/caddy",
     "proxmox": "https://cdn.simpleicons.org/proxmox",
+    "dell": "https://cdn.simpleicons.org/dell",
 }
 
 
