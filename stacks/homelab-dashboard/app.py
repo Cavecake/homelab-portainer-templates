@@ -66,7 +66,7 @@ def services():
                 "description": info.get("description") or "Über Caddy Proxy Manager erreichbarer Dienst.",
                 "url": info.get("url") or ("https://" + host),
                 "category": info.get("category") or "Dienst",
-                "section": info.get("section") or ("api" if host.startswith("api.") or "-api." in host else "services"),
+                "section": info.get("section") or ("api" if "api" in host else "services"),
                 "logo": info.get("logo") or ("https://" + host + "/favicon.ico"),
             })
         cache.update({"at": now, "items": items, "error": None})
