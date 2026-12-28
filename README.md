@@ -18,7 +18,7 @@ The catalogue uses Portainer's v3 format. It includes eight application stacks a
 - Uptime Kuma — 3001.
 - Homelab Backup — scheduled archive of `/opt/homelab`.
 
-## Caddy Proxy Manager: Git-managed installation and updates
+## Homelab Dashboard\n\nA static service landing page is available as `index.html`. It links the main services using the configured `maxton-mail.de` hostnames. The Caddy Proxy Manager UI is linked directly on the LAN at `http://192.168.8.231:3002`. Adjust these addresses in `index.html` if your DNS or host changes. Enable GitHub Pages in repository Settings → Pages (Deploy from branch `main`, folder `/ (root)`) to publish it.\n\n## Caddy Proxy Manager: Git-managed installation and updates
 
 For Caddy Proxy Manager, use a **Git-based stack** if you want Portainer to retrieve updated Compose files from GitHub later. The local deployment copy uses the official published container images and omits the upstream Docker build contexts, so Portainer does not need the upstream `docker/web` or `docker/agent` source directories. The App Templates catalogue entry is only a shortcut/reference; deploying it as a normal App Template does not keep the resulting stack linked to the source repository.
 
