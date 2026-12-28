@@ -1,6 +1,7 @@
 services:
   llama-router:
     image: ghcr.io/romkey/llama-router:${APP_VERSION:-latest}
+    pull_policy: always
     container_name: llama-router
     restart: unless-stopped
     ports:
