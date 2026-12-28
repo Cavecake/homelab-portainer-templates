@@ -27,7 +27,7 @@ footer{color:#718197;font-size:.78rem;margin-top:30px}
 <section class="group"><h2>CAU Kiel – Universität <small id="uni-count"></small></h2><div class="grid" id="university"></div></section>
 <section class="group"><h2>Vereine <small id="club-count"></small></h2><div class="grid" id="clubs"></div></section>
 <section class="group"><h2>Persönliche E-Mail-Dienste <small id="email-count"></small></h2><div class="grid" id="email"></div></section>
-<footer>Homelab-Dienste werden automatisch aus der aktiven Caddy-Konfiguration gelesen. Uni-, Vereins- und E-Mail-Links werden separat gepflegt.</footer>
+<footer>Homelab-Dienste werden automatisch aus der aktiven Caddy-Konfiguration gelesen. Uni-, Vereins- und E-Mail-Links werden separat gepflegt. · <a href="https://github.com/Cavecake/homelab-portainer-templates" target="_blank" rel="noopener noreferrer" style="color:inherit">Portainer-Templates &amp; Dashboard auf GitHub</a></footer>
 </main><script>
 const notice=document.querySelector('#notice'),status=document.querySelector('#status');
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
