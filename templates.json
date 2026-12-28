@@ -175,36 +175,6 @@
         }
       ],
       "note": "Recommended: create this as a Git-based stack, not by deploying the App Template directly, if you want to pull updated Compose files later. In Portainer choose Stacks → Add stack → Repository, repository https://github.com/CaddyProxyManager/deploy, reference refs/heads/main, Compose path docker-compose.yml. Enable GitOps updates if desired. Set SESSION_SECRET and POSTGRES_PASSWORD. Then use Pull and redeploy / the Git update action to apply Compose changes."
-    },
-    {
-      "id": 10,
-      "type": 3,
-      "title": "Homelab Dashboard",
-      "description": "Service landing page that discovers hostnames from the active Caddy Proxy Manager configuration.",
-      "categories": [
-        "Dashboard",
-        "Network"
-      ],
-      "platform": "linux",
-      "repository": {
-        "url": "https://github.com/Cavecake/homelab-portainer-templates",
-        "stackfile": "stacks/homelab-dashboard/docker-compose.yml"
-      },
-      "note": "Requires the Caddy Proxy Manager Docker networks caddy-web-ui_caddy-admin and caddy-web-ui_caddy-network on the same Docker host. Open initially at http://HOST:3003, then optionally create a Caddy proxy host pointing to homelab-dashboard:8080.",
-      "env": [
-        {
-          "name": "CADDY_ADMIN_NETWORK",
-          "label": "Caddy admin Docker network",
-          "default": "caddy-web-ui_caddy-admin",
-          "description": "Exact existing network name from docker network ls. Must be the internal Caddy admin network."
-        },
-        {
-          "name": "CADDY_NETWORK",
-          "label": "Caddy proxy Docker network",
-          "default": "caddy-web-ui_caddy-network",
-          "description": "Exact existing Caddy network name; lets Caddy proxy to homelab-dashboard:8080."
-        }
-      ]
     }
   ]
 }
