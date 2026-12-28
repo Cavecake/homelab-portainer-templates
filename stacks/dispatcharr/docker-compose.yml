@@ -9,7 +9,7 @@ services:
     volumes:
       - /opt/homelab/dispatcharr/data:/data
     environment:
-      DISPATCHARR_TRUSTED_PROXIES: 172.18.0.0/16
+      DISPATCHARR_TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.18.0.0/16}
       DISPATCHARR_ENV: aio
       TZ: Europe/Berlin
       REDIS_HOST: localhost
