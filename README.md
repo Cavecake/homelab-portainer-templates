@@ -24,13 +24,13 @@ The catalogue uses Portainer's v3 format. Application data is stored below `/opt
 
 ## Homelab Dashboard
 
-Deploy **Homelab Dashboard** from Portainer's App Templates catalogue, or create a Git-based stack with:
+Create **Homelab Dashboard** as a Git-based stack in Portainer:
 
 - Repository: `https://github.com/Cavecake/homelab-portainer-templates`
 - Reference: `refs/heads/main`
 - Compose path: `stacks/homelab-dashboard/docker-compose.yml`
 
-The dashboard reads Caddy's active JSON configuration through the internal admin API at `http://caddy-admin:2019/config/`. It only reads the configuration; it does not change Caddy or expose the admin API port. The container must run on the same Docker host as Caddy Proxy Manager and joins its internal `caddy-web-ui_caddy-admin` and `caddy-web-ui_caddy-network` networks. It is initially available on `http://HOST:3003`.
+The dashboard reads Caddy's active JSON configuration through the internal admin API at `http://caddy-admin:2019/config/`. It only reads the configuration; it does not change Caddy or expose the admin API port. The container must run on the same Docker host as Caddy Proxy Manager and joins its internal admin network plus the Caddy proxy network. The Compose defaults are `caddy-web-ui_caddy-admin` and `caddy-web-ui_caddy-network`, matching the names referenced by the managed Caddy agent; verify the actual names with `docker network ls | grep caddy` and override `CADDY_ADMIN_NETWORK` / `CADDY_NETWORK` in Portainer if they differ. It is initially available on `http://HOST:3003`.
 
 To publish it through Caddy, create a proxy host in Caddy Proxy Manager pointing to `homelab-dashboard:8080`. The app automatically discovers hostnames and uses HTTPS links. Friendly names, descriptions and categories can be edited in `stacks/homelab-dashboard/services.json`, keyed by the exact hostname. Unknown hostnames are still displayed with a generated name and generic description. The browser attempts to load each service's `/favicon.ico` as its logo.
 
