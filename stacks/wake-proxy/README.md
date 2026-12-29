@@ -44,14 +44,14 @@ sudo nano /opt/homelab/wake-proxy/routes.json
 
 Edit every example hostname, upstream address, health URL and MQTT topic. The example uses documentation-only addresses and is not deployable unchanged.
 
-Example for the current llama-router endpoint:
+Example using the always-on llama-router as the API upstream and a separate direct Ollama endpoint as the readiness check (replace the documentation IP with the real Ollama VM address):
 
 ```json
 {
   "routes": {
     "ollama.example.com": {
       "upstream": "http://192.168.8.231:11436",
-      "health_url": "http://192.168.8.231:11436/api/tags",
+      "health_url": "http://192.0.2.20:11434/api/tags",
       "mqtt_topic": "homelab/wake/ollama",
       "timeout_seconds": 900,
       "poll_seconds": 5
@@ -60,7 +60,7 @@ Example for the current llama-router endpoint:
 }
 ```
 
-The `upstream` and `health_url` must be reachable from the Docker network. Use a lightweight endpoint that returns HTTP 2xx or 3xx only when the application is ready. For Ollama, `/api/tags` checks that the API is responding; it does not guarantee that a particular model is already loaded. Model loading happens after the API becomes available and may still take time.
+The `upstream` and `health_url` must be reachable from the Docker network. They may intentionally be different: `upstream` is where the original request is sent (for example, your always-on llama-router), while `health_url` must check the actual sleeping backend that should trigger the wake action. Do not use an always-on router health endpoint as the wake check, or the proxy will consider the service ready and never publish MQTT. Use a lightweight endpoint that returns HTTP 2xx or 3xx only when the backend application is ready. For Ollama, `/api/tags` checks that the API is responding; it does not guarantee that a particular model is already loaded. Model loading happens after the API becomes available and may still take time.
 
 ## Home Assistant MQTT automations
 
