@@ -6,10 +6,7 @@
       "type": 3,
       "title": "AdGuard Home",
       "description": "Network-wide DNS filtering and local DNS service.",
-      "categories": [
-        "Network",
-        "DNS"
-      ],
+      "categories": ["Network", "DNS"],
       "platform": "linux",
       "repository": {
         "url": "https://github.com/Cavecake/homelab-portainer-templates",
@@ -21,10 +18,7 @@
       "type": 3,
       "title": "Dispatcharr",
       "description": "IPTV playlist, EPG and stream management.",
-      "categories": [
-        "Media",
-        "IPTV"
-      ],
+      "categories": ["Media", "IPTV"],
       "platform": "linux",
       "repository": {
         "url": "https://github.com/Cavecake/homelab-portainer-templates",
@@ -44,9 +38,7 @@
       "type": 3,
       "title": "Home Assistant",
       "description": "Home automation with host networking.",
-      "categories": [
-        "Home Automation"
-      ],
+      "categories": ["Home Automation"],
       "platform": "linux",
       "repository": {
         "url": "https://github.com/Cavecake/homelab-portainer-templates",
@@ -58,30 +50,16 @@
       "type": 3,
       "title": "llama-router",
       "description": "Local LLM routing service. Set a strong admin password.",
-      "categories": [
-        "AI"
-      ],
+      "categories": ["AI"],
       "platform": "linux",
       "repository": {
         "url": "https://github.com/Cavecake/homelab-portainer-templates",
         "stackfile": "stacks/llama-router/docker-compose.yml"
       },
       "env": [
-        {
-          "name": "APP_VERSION",
-          "label": "Image version",
-          "default": "latest"
-        },
-        {
-          "name": "LLAMA_ROUTER_ADMIN_USERNAME",
-          "label": "Admin username",
-          "default": "admin"
-        },
-        {
-          "name": "LLAMA_ROUTER_ADMIN_PASSWORD",
-          "label": "Admin password",
-          "description": "Choose a strong unique password."
-        }
+        {"name": "APP_VERSION", "label": "Image version", "default": "latest"},
+        {"name": "LLAMA_ROUTER_ADMIN_USERNAME", "label": "Admin username", "default": "admin"},
+        {"name": "LLAMA_ROUTER_ADMIN_PASSWORD", "label": "Admin password", "description": "Choose a strong unique password."}
       ]
     },
     {
@@ -89,10 +67,7 @@
       "type": 3,
       "title": "Music Assistant",
       "description": "Music server with LAN discovery and persistent music library.",
-      "categories": [
-        "Media",
-        "Music"
-      ],
+      "categories": ["Media", "Music"],
       "platform": "linux",
       "repository": {
         "url": "https://github.com/Cavecake/homelab-portainer-templates",
@@ -104,9 +79,7 @@
       "type": 3,
       "title": "Uptime Kuma",
       "description": "Self-hosted uptime monitoring.",
-      "categories": [
-        "Monitoring"
-      ],
+      "categories": ["Monitoring"],
       "platform": "linux",
       "repository": {
         "url": "https://github.com/Cavecake/homelab-portainer-templates",
@@ -118,34 +91,16 @@
       "type": 3,
       "title": "Homelab Backup",
       "description": "Scheduled archive of /opt/homelab, including service data, Compose files and Portainer data.",
-      "categories": [
-        "Backup",
-        "Maintenance"
-      ],
+      "categories": ["Backup", "Maintenance"],
       "platform": "linux",
       "repository": {
         "url": "https://github.com/Cavecake/homelab-portainer-templates",
         "stackfile": "stacks/backup/docker-compose.yml"
       },
       "env": [
-        {
-          "name": "BACKUP_PATH",
-          "label": "Host backup directory",
-          "default": "/mnt/proxmox-backups/raspberry/full",
-          "description": "Absolute host path for backup archives. Ensure the target disk or Proxmox mount is mounted here before deploying."
-        },
-        {
-          "name": "BACKUP_CRON_EXPRESSION",
-          "label": "Backup schedule (cron)",
-          "default": "0 2 * * *",
-          "description": "Runs daily at 02:00 by default."
-        },
-        {
-          "name": "BACKUP_RETENTION_DAYS",
-          "label": "Retention in days",
-          "default": "30",
-          "description": "Delete older archives after this many days."
-        }
+        {"name": "BACKUP_PATH", "label": "Host backup directory", "default": "/mnt/proxmox-backups/raspberry/full", "description": "Absolute host path for backup archives. Ensure the target disk or Proxmox mount is mounted here before deploying."},
+        {"name": "BACKUP_CRON_EXPRESSION", "label": "Backup schedule (cron)", "default": "0 2 * * *", "description": "Runs daily at 02:00 by default."},
+        {"name": "BACKUP_RETENTION_DAYS", "label": "Retention in days", "default": "30", "description": "Delete older archives after this many days."}
       ]
     },
     {
@@ -153,28 +108,35 @@
       "type": 3,
       "title": "Caddy Proxy Manager",
       "description": "Prebuilt-image Caddy Proxy Manager stack with INWX DNS support. Git-based deployment; Compose files can be pulled and redeployed from this repository.",
-      "categories": [
-        "Network",
-        "Proxy"
-      ],
+      "categories": ["Network", "Proxy"],
       "platform": "linux",
       "repository": {
         "url": "https://github.com/Cavecake/homelab-portainer-templates",
         "stackfile": "stacks/caddy-proxy-manager/docker-compose.yml"
       },
       "env": [
-        {
-          "name": "SESSION_SECRET",
-          "label": "Session secret",
-          "description": "Generate a unique secret on the Pi with: openssl rand -base64 32"
-        },
-        {
-          "name": "POSTGRES_PASSWORD",
-          "label": "PostgreSQL password",
-          "description": "Generate a strong unique password. Keep it safe for future upgrades and database recovery."
-        }
+        {"name": "SESSION_SECRET", "label": "Session secret", "description": "Generate a unique secret on the Pi with: openssl rand -base64 32"},
+        {"name": "POSTGRES_PASSWORD", "label": "PostgreSQL password", "description": "Generate a strong unique password. Keep it safe for future upgrades and database recovery."}
       ],
       "note": "Recommended: create this as a Git-based stack, not by deploying the App Template directly, if you want to pull updated Compose files later. In Portainer choose Stacks → Add stack → Repository, repository https://github.com/CaddyProxyManager/deploy, reference refs/heads/main, Compose path docker-compose.yml. Enable GitOps updates if desired. Set SESSION_SECRET and POSTGRES_PASSWORD. Then use Pull and redeploy / the Git update action to apply Compose changes."
+    },
+    {
+      "id": 10,
+      "type": 3,
+      "title": "Homelab Wake Proxy",
+      "description": "Reverse proxy that wakes offline services through Home Assistant and waits for readiness. Supports OpenAI-compatible and Ollama HTTP APIs including streaming.",
+      "categories": ["Network", "Proxy", "Automation", "AI"],
+      "platform": "linux",
+      "repository": {
+        "url": "https://github.com/Cavecake/homelab-portainer-templates",
+        "stackfile": "stacks/wake-proxy/docker-compose.yml"
+      },
+      "env": [
+        {"name": "HA_URL", "label": "Home Assistant URL", "default": "http://192.168.8.165:8123", "description": "Home Assistant base URL reachable from the Docker container. Adjust if needed."},
+        {"name": "HA_TOKEN", "label": "Home Assistant long-lived access token", "description": "Create a token in your Home Assistant user profile. Keep it secret."},
+        {"name": "CADDY_NETWORK", "label": "Caddy proxy network", "default": "caddy-web-ui_caddy-network", "description": "External Docker network used by Caddy and proxied containers."}
+      ],
+      "note": "After deployment, create /opt/homelab/wake-proxy/routes.json from stacks/wake-proxy/routes.example.json and configure each Caddy host to proxy to wake-proxy:8080. See stacks/wake-proxy/README.md."
     }
   ]
 }
