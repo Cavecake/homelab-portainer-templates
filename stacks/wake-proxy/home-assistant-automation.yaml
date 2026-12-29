@@ -1,0 +1,25 @@
+# Home Assistant MQTT automations for the Wake Proxy.
+# Add these as separate automations or merge them into automations.yaml.
+# The MQTT payload is informational; the action is fixed per topic.
+
+- id: wake_proxy_ollama
+  alias: "Wake Proxy - Start Ollama"
+  mode: single
+  triggers:
+    - trigger: mqtt
+      topic: homelab/wake/ollama
+  actions:
+    - action: script.turn_on
+      target:
+        entity_id: script.wake_ollama
+
+- id: wake_proxy_jellyfin
+  alias: "Wake Proxy - Start Jellyfin"
+  mode: single
+  triggers:
+    - trigger: mqtt
+      topic: homelab/wake/jellyfin
+  actions:
+    - action: script.turn_on
+      target:
+        entity_id: script.wake_jellyfin
