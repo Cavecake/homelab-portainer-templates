@@ -1,0 +1,6 @@
+user wakeproxy
+topic write homelab/wake/#
+
+user homeassistant
+topic read homelab/wake/#
+topic readwrite homeassistant/#
