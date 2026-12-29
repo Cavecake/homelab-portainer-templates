@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -14,12 +16,14 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	mqtt "github.com/eclipse/paho.mqtt.golang"
 )
 
 type Route struct {
 	Upstream       string `json:"upstream"`
 	HealthURL      string `json:"health_url"`
-	HAScript       string `json:"ha_script"`
+	MQTTTopic      string `json:"mqtt_topic"`
 	TimeoutSeconds int    `json:"timeout_seconds"`
 	PollSeconds    int    `json:"poll_seconds"`
 }
@@ -28,60 +32,134 @@ type Config struct {
 	Routes map[string]Route `json:"routes"`
 }
 
+type WakeMessage struct {
+	Service    string `json:"service"`
+	Host       string `json:"host"`
+	Upstream   string `json:"upstream"`
+	RequestID  string `json:"request_id"`
+	RequestedAt string `json:"requested_at"`
+}
+
 type WakeProxy struct {
 	routes map[string]Route
-	locks  map[string]*sync.Mutex
-	haURL  string
-	token  string
+	locks  map[string]chan struct{}
+	mqtt   mqtt.Client
 	client *http.Client
+	qos    byte
 }
 
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
-		resp, err := http.Get("http://127.0.0.1:8080/healthz")
-		if err != nil || resp.StatusCode != http.StatusOK {
+		resp, err := (&http.Client{Timeout: 2 * time.Second}).Get("http://127.0.0.1:8080/healthz")
+		if err != nil {
 			os.Exit(1)
 		}
 		resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			os.Exit(1)
+		}
 		return
 	}
 
-	path := env("CONFIG_FILE", "/config/routes.json")
-	raw, err := os.ReadFile(path)
+	configPath := env("CONFIG_FILE", "/config/routes.json")
+	raw, err := os.ReadFile(configPath)
 	if err != nil {
-		log.Fatalf("read config %s: %v", path, err)
+		log.Fatalf("read config %s: %v", configPath, err)
 	}
 	var cfg Config
 	if err := json.Unmarshal(raw, &cfg); err != nil {
 		log.Fatalf("parse config: %v", err)
 	}
 	if len(cfg.Routes) == 0 {
-		log.Print("WARNING: no routes configured; create /config/routes.json")
+		log.Fatal("no routes configured")
 	}
 
+	routes := make(map[string]Route, len(cfg.Routes))
+	locks := make(map[string]chan struct{}, len(cfg.Routes))
+	for host, route := range cfg.Routes {
+		host = cleanHost(host)
+		if host == "" {
+			log.Fatal("route contains an empty hostname")
+		}
+		target, err := url.Parse(route.Upstream)
+		if err != nil || target.Host == "" || (target.Scheme != "http" && target.Scheme != "https") {
+			log.Fatalf("route %s has invalid upstream %q", host, route.Upstream)
+		}
+		if strings.TrimSpace(route.MQTTTopic) == "" {
+			log.Fatalf("route %s has no mqtt_topic", host)
+		}
+		if route.HealthURL == "" {
+			route.HealthURL = strings.TrimRight(route.Upstream, "/") + "/"
+		}
+		if _, err := url.ParseRequestURI(route.HealthURL); err != nil {
+			log.Fatalf("route %s has invalid health_url: %v", host, err)
+		}
+		routes[host] = route
+		lock := make(chan struct{}, 1)
+		lock <- struct{}{}
+		locks[host] = lock
+	}
+
+	broker := strings.TrimSpace(os.Getenv("MQTT_BROKER"))
+	if broker == "" {
+		log.Fatal("MQTT_BROKER is required (for example tcp://192.168.8.165:1883)")
+	}
+	qosValue := env("MQTT_QOS", "1")
+	var qosInt int
+	if _, err := fmt.Sscanf(qosValue, "%d", &qosInt); err != nil || qosInt < 0 || qosInt > 2 {
+		log.Fatalf("MQTT_QOS must be 0, 1 or 2; got %q", qosValue)
+	}
+	clientID := env("MQTT_CLIENT_ID", "homelab-wake-proxy")
+	opts := mqtt.NewClientOptions().
+		AddBroker(broker).
+		SetClientID(clientID).
+		SetCleanSession(true).
+		SetAutoReconnect(true).
+		SetConnectRetry(true).
+		SetConnectRetryInterval(5 * time.Second).
+		SetConnectTimeout(10 * time.Second).
+		SetKeepAlive(30 * time.Second)
+	if username := os.Getenv("MQTT_USERNAME"); username != "" {
+		opts.SetUsername(username)
+	}
+	if password := os.Getenv("MQTT_PASSWORD"); password != "" {
+		opts.SetPassword(password)
+	}
+	opts.SetConnectionLostHandler(func(_ mqtt.Client, err error) {
+		log.Printf("MQTT connection lost: %v", err)
+	})
+	mqttClient := mqtt.NewClient(opts)
+	if token := mqttClient.Connect(); !token.WaitTimeout(20*time.Second) {
+		log.Fatal("timed out connecting to MQTT broker")
+	} else if token.Error() != nil {
+		log.Fatalf("connect to MQTT broker: %v", token.Error())
+	}
+	log.Printf("connected to MQTT broker %s", broker)
+
 	p := &WakeProxy{
-		routes: cfg.Routes,
-		locks:  make(map[string]*sync.Mutex),
-		haURL:  strings.TrimRight(os.Getenv("HA_URL"), "/"),
-		token:  os.Getenv("HA_TOKEN"),
+		routes: routes,
+		locks:  locks,
+		mqtt:   mqttClient,
+		qos:    byte(qosInt),
 		client: &http.Client{Timeout: 5 * time.Second},
-	}
-	for host := range p.routes {
-		p.locks[host] = &sync.Mutex{}
-	}
-	if p.haURL == "" || p.token == "" {
-		log.Fatal("HA_URL and HA_TOKEN are required")
 	}
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("ok"))
 	})
 	mux.HandleFunc("/", p.handle)
-	srv := &http.Server{Addr: ":8080", Handler: mux, ReadHeaderTimeout: 15 * time.Second}
-	log.Print("wake proxy listening on :8080")
-	log.Fatal(srv.ListenAndServe())
+	srv := &http.Server{
+		Addr:              ":8080",
+		Handler:           mux,
+		ReadHeaderTimeout: 15 * time.Second,
+		IdleTimeout:       120 * time.Second,
+	}
+	log.Printf("wake proxy listening on :8080 with %d routes", len(routes))
+	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		log.Fatal(err)
+	}
 }
 
 func (p *WakeProxy) handle(w http.ResponseWriter, r *http.Request) {
@@ -91,16 +169,16 @@ func (p *WakeProxy) handle(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "no wake-proxy route for host "+host, http.StatusMisdirectedRequest)
 		return
 	}
-	target, err := url.Parse(route.Upstream)
-	if err != nil || target.Host == "" || (target.Scheme != "http" && target.Scheme != "https") {
-		http.Error(w, "invalid upstream configuration", http.StatusBadGateway)
-		return
-	}
+	target, _ := url.Parse(route.Upstream)
 
 	lock := p.locks[host]
-	lock.Lock()
-	err = p.ensureReady(r.Context(), host, route)
-	lock.Unlock()
+	select {
+	case <-r.Context().Done():
+		return
+	case <-lock:
+	}
+	err := p.ensureReady(r.Context(), host, route)
+	lock <- struct{}{}
 	if err != nil {
 		log.Printf("wake failed host=%s: %v", host, err)
 		http.Error(w, "upstream did not become ready: "+err.Error(), http.StatusGatewayTimeout)
@@ -113,7 +191,7 @@ func (p *WakeProxy) handle(w http.ResponseWriter, r *http.Request) {
 		originalDirector(req)
 		req.Host = target.Host
 	}
-	proxy.FlushInterval = -1 // stream SSE and Ollama responses immediately
+	proxy.FlushInterval = -1 // do not buffer SSE or streamed model responses
 	proxy.ErrorHandler = func(w http.ResponseWriter, r *http.Request, err error) {
 		log.Printf("proxy error host=%s: %v", host, err)
 		http.Error(w, "upstream proxy error", http.StatusBadGateway)
@@ -122,22 +200,37 @@ func (p *WakeProxy) handle(w http.ResponseWriter, r *http.Request) {
 }
 
 func (p *WakeProxy) ensureReady(ctx context.Context, host string, route Route) error {
-	healthURL := route.HealthURL
-	if healthURL == "" {
-		healthURL = strings.TrimRight(route.Upstream, "/") + "/"
-	}
-	if ready(healthURL, p.client) {
+	if ready(route.HealthURL, p.client) {
 		return nil
 	}
-	if route.HAScript == "" {
-		return errors.New("service is offline and no ha_script is configured")
+	if !p.mqtt.IsConnected() {
+		return errors.New("MQTT broker is not connected")
 	}
-	if err := p.startHomeAssistant(ctx, route.HAScript); err != nil {
-		return err
+
+	requestID := randomID()
+	message := WakeMessage{
+		Service:     strings.Split(route.MQTTTopic, "/")[len(strings.Split(route.MQTTTopic, "/"))-1],
+		Host:        host,
+		Upstream:    route.Upstream,
+		RequestID:   requestID,
+		RequestedAt: time.Now().UTC().Format(time.RFC3339),
 	}
+	payload, err := json.Marshal(message)
+	if err != nil {
+		return fmt.Errorf("encode MQTT wake message: %w", err)
+	}
+	token := p.mqtt.Publish(route.MQTTTopic, p.qos, false, payload)
+	if !token.WaitTimeout(10 * time.Second) {
+		return errors.New("timed out publishing MQTT wake message")
+	}
+	if token.Error() != nil {
+		return fmt.Errorf("publish MQTT wake message: %w", token.Error())
+	}
+	log.Printf("wake requested host=%s topic=%s request_id=%s", host, route.MQTTTopic, requestID)
+
 	timeout := route.TimeoutSeconds
 	if timeout <= 0 {
-		timeout = 300
+		timeout = 600
 	}
 	poll := route.PollSeconds
 	if poll <= 0 {
@@ -147,41 +240,20 @@ func (p *WakeProxy) ensureReady(ctx context.Context, host string, route Route) e
 	defer deadline.Stop()
 	ticker := time.NewTicker(time.Duration(poll) * time.Second)
 	defer ticker.Stop()
+
 	for {
-		if ready(healthURL, p.client) {
-			log.Printf("upstream ready host=%s", host)
+		if ready(route.HealthURL, p.client) {
+			log.Printf("upstream ready host=%s request_id=%s", host, requestID)
 			return nil
 		}
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
 		case <-deadline.C:
-			return fmt.Errorf("timed out after %ds waiting for %s", timeout, healthURL)
+			return fmt.Errorf("timed out after %ds waiting for %s", timeout, route.HealthURL)
 		case <-ticker.C:
 		}
 	}
-}
-
-func (p *WakeProxy) startHomeAssistant(ctx context.Context, script string) error {
-	if !strings.HasPrefix(script, "script.") {
-		return fmt.Errorf("ha_script must be a script entity_id, got %q", script)
-	}
-	body, _ := json.Marshal(map[string]string{"entity_id": script})
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.haURL+"/api/services/script/turn_on", strings.NewReader(string(body)))
-	if err != nil {
-		return err
-	}
-	req.Header.Set("Authorization", "Bearer "+p.token)
-	req.Header.Set("Content-Type", "application/json")
-	resp, err := p.client.Do(req)
-	if err != nil {
-		return fmt.Errorf("call Home Assistant: %w", err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return fmt.Errorf("Home Assistant returned HTTP %d", resp.StatusCode)
-	}
-	return nil
 }
 
 func ready(rawURL string, client *http.Client) bool {
@@ -200,9 +272,17 @@ func ready(rawURL string, client *http.Client) bool {
 func cleanHost(hostport string) string {
 	host, _, err := net.SplitHostPort(hostport)
 	if err == nil {
-		return strings.ToLower(host)
+		return strings.ToLower(strings.TrimSuffix(host, "."))
 	}
 	return strings.ToLower(strings.TrimSuffix(hostport, "."))
+}
+
+func randomID() string {
+	var b [8]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		return fmt.Sprintf("%d", time.Now().UnixNano())
+	}
+	return hex.EncodeToString(b[:])
 }
 
 func env(key, fallback string) string {
