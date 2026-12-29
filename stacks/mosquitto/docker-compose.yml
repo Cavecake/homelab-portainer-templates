@@ -3,15 +3,54 @@ services:
     image: eclipse-mosquitto:2
     container_name: homelab-mosquitto
     restart: unless-stopped
+    user: "0:0"
+    environment:
+      MQTT_WAKE_USER: ${MQTT_WAKE_USER:-wakeproxy}
+      MQTT_WAKE_PASSWORD: ${MQTT_WAKE_PASSWORD:?Set a strong password for the wakeproxy account}
+      MQTT_HA_USER: ${MQTT_HA_USER:-homeassistant}
+      MQTT_HA_PASSWORD: ${MQTT_HA_PASSWORD:?Set a strong password for the Home Assistant account}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        mkdir -p /mosquitto/config /mosquitto/data
+        umask 077
+        mosquitto_passwd -c -b /mosquitto/config/passwordfile "$$MQTT_WAKE_USER" "$$MQTT_WAKE_PASSWORD"
+        mosquitto_passwd -b /mosquitto/config/passwordfile "$$MQTT_HA_USER" "$$MQTT_HA_PASSWORD"
+        cat > /mosquitto/config/aclfile <<'EOF'
+        user $$MQTT_WAKE_USER
+        topic write homelab/wake/#
+
+        user $$MQTT_HA_USER
+        topic read homelab/wake/#
+        topic readwrite homeassistant/#
+        EOF
+        cat > /mosquitto/config/mosquitto.conf <<'EOF'
+        per_listener_settings true
+        listener 1883 0.0.0.0
+        allow_anonymous false
+        password_file /mosquitto/config/passwordfile
+        acl_file /mosquitto/config/aclfile
+        persistence true
+        persistence_location /mosquitto/data/
+        log_dest stdout
+        EOF
+        chown -R 1883:1883 /mosquitto/config /mosquitto/data
+        chmod 600 /mosquitto/config/passwordfile
+        exec /docker-entrypoint.sh mosquitto -c /mosquitto/config/mosquitto.conf
     ports:
       - "1883:1883"
     volumes:
-      - /opt/homelab/mosquitto/config:/mosquitto/config:ro
-      - /opt/homelab/mosquitto/data:/mosquitto/data
+      - mosquitto-config:/mosquitto/config
+      - mosquitto-data:/mosquitto/data
     networks:
       caddy-network:
         aliases:
           - mosquitto
+
+volumes:
+  mosquitto-config:
+  mosquitto-data:
 
 networks:
   caddy-network:
