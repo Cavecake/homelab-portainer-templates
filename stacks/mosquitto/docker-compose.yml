@@ -15,6 +15,7 @@ services:
         set -eu
         mkdir -p /mosquitto/config /mosquitto/data
         umask 077
+        rm -f /mosquitto/config/passwordfile
         mosquitto_passwd -c -b /mosquitto/config/passwordfile "$$MQTT_WAKE_USER" "$$MQTT_WAKE_PASSWORD"
         mosquitto_passwd -b /mosquitto/config/passwordfile "$$MQTT_HA_USER" "$$MQTT_HA_PASSWORD"
         cat > /mosquitto/config/aclfile <<EOF
