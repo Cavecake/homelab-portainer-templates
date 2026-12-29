@@ -247,13 +247,33 @@
       },
       "env": [
         {
+          "name": "MQTT_WAKE_USER",
+          "label": "Wake Proxy MQTT username",
+          "default": "wakeproxy"
+        },
+        {
+          "name": "MQTT_WAKE_PASSWORD",
+          "label": "Wake Proxy MQTT password",
+          "description": "Set a strong unique password."
+        },
+        {
+          "name": "MQTT_HA_USER",
+          "label": "Home Assistant MQTT username",
+          "default": "homeassistant"
+        },
+        {
+          "name": "MQTT_HA_PASSWORD",
+          "label": "Home Assistant MQTT password",
+          "description": "Set a different strong unique password."
+        },
+        {
           "name": "CADDY_NETWORK",
           "label": "Shared Docker network",
           "default": "caddy-web-ui_caddy-network",
-          "description": "The network shared with the Wake Proxy. Home Assistant connects via the Docker host LAN IP on port 1883."
+          "description": "Network shared with the Wake Proxy. Home Assistant connects via Docker host LAN IP on port 1883."
         }
       ],
-      "note": "Before deploying, prepare /opt/homelab/mosquitto/config and /opt/homelab/mosquitto/data, download mosquitto.conf and aclfile, and create the passwordfile as described in stacks/mosquitto/README.md. Configure Home Assistant with the Docker host LAN IP, port 1883 and the homeassistant account."
+      "note": "Entirely Portainer-based: deploy the Git stack, set two separate MQTT passwords, and the container generates its config, password file and ACL on startup. Connect Home Assistant to the Docker host LAN IP on port 1883. See stacks/mosquitto/README.md."
     }
   ]
 }
