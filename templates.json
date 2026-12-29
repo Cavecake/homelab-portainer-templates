@@ -196,18 +196,18 @@
         {
           "name": "MQTT_BROKER",
           "label": "MQTT broker URL",
-          "default": "tcp://192.168.8.165:1883",
-          "description": "Mosquitto broker reachable from this container. Adjust if your broker uses another address or port."
+          "default": "tcp://mosquitto:1883",
+          "description": "Mosquitto service DNS name on the shared Caddy Docker network."
         },
         {
           "name": "MQTT_USERNAME",
           "label": "MQTT username",
-          "description": "Optional; leave empty if broker authentication is not enabled."
+          "description": "Dedicated Mosquitto account with publish access to homelab/wake/#."
         },
         {
           "name": "MQTT_PASSWORD",
           "label": "MQTT password",
-          "description": "Optional; leave empty if broker authentication is not enabled."
+          "description": "Password for the wakeproxy MQTT account."
         },
         {
           "name": "MQTT_CLIENT_ID",
@@ -229,6 +229,31 @@
         }
       ],
       "note": "After deployment, create /opt/homelab/wake-proxy/routes.json from stacks/wake-proxy/routes.example.json, add the MQTT automations from stacks/wake-proxy/home-assistant-automation.yaml (adjust script entity IDs), and configure each Caddy host to proxy to wake-proxy:8080. See stacks/wake-proxy/README.md."
+    },
+    {
+      "id": 11,
+      "type": 3,
+      "title": "Homelab Mosquitto MQTT Broker",
+      "description": "Authenticated MQTT broker for Home Assistant and the Homelab Wake Proxy, with persistent data and topic ACLs.",
+      "categories": [
+        "Network",
+        "Automation",
+        "IoT"
+      ],
+      "platform": "linux",
+      "repository": {
+        "url": "https://github.com/Cavecake/homelab-portainer-templates",
+        "stackfile": "stacks/mosquitto/docker-compose.yml"
+      },
+      "env": [
+        {
+          "name": "CADDY_NETWORK",
+          "label": "Shared Docker network",
+          "default": "caddy-web-ui_caddy-network",
+          "description": "The network shared with the Wake Proxy. Home Assistant connects via the Docker host LAN IP on port 1883."
+        }
+      ],
+      "note": "Before deploying, prepare /opt/homelab/mosquitto/config and /opt/homelab/mosquitto/data, download mosquitto.conf and aclfile, and create the passwordfile as described in stacks/mosquitto/README.md. Configure Home Assistant with the Docker host LAN IP, port 1883 and the homeassistant account."
     }
   ]
 }
