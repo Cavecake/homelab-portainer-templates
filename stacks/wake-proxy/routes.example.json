@@ -11,7 +11,7 @@
       "upstream": "http://192.0.2.20:11434",
       "health_url": "http://192.0.2.20:11434/api/tags",
       "mqtt_topic": "homelab/wake/ollama",
-      "timeout_seconds": 900,
+      "timeout_seconds": 1200,
       "poll_seconds": 5
     }
   }
