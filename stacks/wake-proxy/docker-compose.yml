@@ -1,0 +1,28 @@
+services:
+  wake-proxy:
+    container_name: homelab-wake-proxy
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      HA_URL: ${HA_URL:?Set the Home Assistant URL, e.g. http://192.168.8.165:8123}
+      HA_TOKEN: ${HA_TOKEN:?Set a Home Assistant long-lived access token}
+      CONFIG_FILE: /config/routes.json
+    volumes:
+      - /opt/homelab/wake-proxy:/config:ro
+    networks:
+      caddy-network:
+        aliases:
+          - wake-proxy
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/wake-proxy", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+networks:
+  caddy-network:
+    external: true
+    name: ${CADDY_NETWORK:-caddy-web-ui_caddy-network}
