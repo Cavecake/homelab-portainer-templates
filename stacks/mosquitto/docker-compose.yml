@@ -1,0 +1,19 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: homelab-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - /opt/homelab/mosquitto/config:/mosquitto/config:ro
+      - /opt/homelab/mosquitto/data:/mosquitto/data
+    networks:
+      caddy-network:
+        aliases:
+          - mosquitto
+
+networks:
+  caddy-network:
+    external: true
+    name: ${CADDY_NETWORK:-caddy-web-ui_caddy-network}
