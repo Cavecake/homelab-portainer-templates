@@ -3,15 +3,15 @@
     "jellyfin.example.com": {
       "upstream": "http://192.0.2.10:8096",
       "health_url": "http://192.0.2.10:8096/health",
-      "ha_script": "script.wake_jellyfin",
+      "mqtt_topic": "homelab/wake/jellyfin",
       "timeout_seconds": 300,
       "poll_seconds": 3
     },
     "ollama.example.com": {
       "upstream": "http://192.0.2.20:11434",
       "health_url": "http://192.0.2.20:11434/api/tags",
-      "ha_script": "script.wake_ollama",
-      "timeout_seconds": 600,
+      "mqtt_topic": "homelab/wake/ollama",
+      "timeout_seconds": 900,
       "poll_seconds": 5
     }
   }
