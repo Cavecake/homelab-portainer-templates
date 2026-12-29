@@ -11,6 +11,10 @@ services:
     environment:
       LLAMA_ROUTER_ADMIN_USERNAME: ${LLAMA_ROUTER_ADMIN_USERNAME:-admin}
       LLAMA_ROUTER_ADMIN_PASSWORD: ${LLAMA_ROUTER_ADMIN_PASSWORD:?Set LLAMA_ROUTER_ADMIN_PASSWORD in Portainer}
+      # Allow requests to wait up to 30 minutes for a free provider slot.
+      LLAMA_ROUTER_UPSTREAM_QUEUE_TIMEOUT_SECONDS: "1800"
+      # Maximum total lifetime of a proxied request: 30 minutes.
+      LLAMA_ROUTER_REQUEST_DEADLINE_SECONDS: "1800"
     volumes:
       - /opt/homelab/llama-router/data:/app/data
     healthcheck:
