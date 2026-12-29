@@ -3,6 +3,7 @@ services:
     image: eclipse-mosquitto:2
     container_name: homelab-mosquitto
     restart: unless-stopped
+    user: "0:0"
     environment:
       MQTT_WAKE_USER: ${MQTT_WAKE_USER:-wakeproxy}
       MQTT_WAKE_PASSWORD: ${MQTT_WAKE_PASSWORD:?Set a strong password for the wakeproxy account}
@@ -25,7 +26,6 @@ services:
         topic readwrite homeassistant/#
         EOF
         cat > /mosquitto/config/mosquitto.conf <<'EOF'
-        per_listener_settings true
         listener 1883 0.0.0.0
         allow_anonymous false
         password_file /mosquitto/config/passwordfile
@@ -35,6 +35,7 @@ services:
         log_dest stdout
         EOF
         chmod 600 /mosquitto/config/passwordfile
+        chown -R mosquitto:mosquitto /mosquitto/config /mosquitto/data
         exec /docker-entrypoint.sh mosquitto -c /mosquitto/config/mosquitto.conf
     ports:
       - "1883:1883"
